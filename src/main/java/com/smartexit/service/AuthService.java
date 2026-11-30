@@ -8,6 +8,7 @@ import com.smartexit.security.CustomUserDetails;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -37,6 +38,9 @@ public class AuthService {
 
     @Autowired
     private JavaMailSender mailSender;
+
+    @Value("${app.base-url}")
+    private String appBaseUrl;
 
     private final SecurityContextRepository securityContextRepository =
             new HttpSessionSecurityContextRepository();
@@ -132,8 +136,7 @@ public class AuthService {
 
         // Reset page URL
         String resetLink =
-                "http://localhost:8080/reset-password.html?token="
-                        + resetToken;
+                appBaseUrl + "/reset-password.html?token=" + resetToken;
 
         // Create email
         SimpleMailMessage message = new SimpleMailMessage();
