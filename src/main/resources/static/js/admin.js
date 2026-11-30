@@ -494,6 +494,21 @@ function openAddUserModal() {
     document.getElementById("userAvailabilityGroup").style.display =
         "none";
 
+    // Reset conditional required fields
+    const departmentInput =
+        document.getElementById("newDepartment");
+
+    const hostelBlockInput =
+        document.getElementById("newHostelBlock");
+
+    if (departmentInput) {
+        departmentInput.required = false;
+    }
+
+    if (hostelBlockInput) {
+        hostelBlockInput.required = false;
+    }
+
     showModal("userModal");
 
     setupPhoneInput("newPhone");
@@ -518,6 +533,12 @@ function handleUserRoleChange() {
     const availabilityGroup =
         document.getElementById("userAvailabilityGroup");
 
+    const departmentInput =
+        document.getElementById("newDepartment");
+
+    const hostelBlockInput =
+        document.getElementById("newHostelBlock");
+
 
     if (
         role === "HOD" ||
@@ -526,9 +547,17 @@ function handleUserRoleChange() {
 
         departmentGroup.style.display = "block";
 
+        if (departmentInput) {
+            departmentInput.required = true;
+        }
+
     } else {
 
         departmentGroup.style.display = "none";
+
+        if (departmentInput) {
+            departmentInput.required = false;
+        }
 
     }
 
@@ -537,9 +566,17 @@ function handleUserRoleChange() {
 
         hostelGroup.style.display = "block";
 
+        if (hostelBlockInput) {
+            hostelBlockInput.required = true;
+        }
+
     } else {
 
         hostelGroup.style.display = "none";
+
+        if (hostelBlockInput) {
+            hostelBlockInput.required = false;
+        }
 
     }
 
@@ -598,10 +635,15 @@ async function createUser() {
         document.getElementById("newAvailableToday")?.checked || false;
 
 
+    // --------------------------------------------------------
+    // REQUIRED FIELD VALIDATION
+    // --------------------------------------------------------
+
     if (
         !username ||
         !fullName ||
         !email ||
+        !phone ||
         !role
     ) {
 
@@ -614,6 +656,10 @@ async function createUser() {
     }
 
 
+    // --------------------------------------------------------
+    // PASSWORD REQUIRED ONLY FOR NEW USER
+    // --------------------------------------------------------
+
     if (!id && !password) {
 
         showMessage(
@@ -625,8 +671,28 @@ async function createUser() {
     }
 
 
+    // --------------------------------------------------------
+    // EMAIL VALIDATION
+    // --------------------------------------------------------
+
     if (
-        phone &&
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+
+        showMessage(
+            "Please enter a valid email address.",
+            "warning"
+        );
+
+        return;
+    }
+
+
+    // --------------------------------------------------------
+    // PHONE VALIDATION
+    // --------------------------------------------------------
+
+    if (
         !/^[0-9]{10}$/.test(phone)
     ) {
 
@@ -639,6 +705,10 @@ async function createUser() {
     }
 
 
+    // --------------------------------------------------------
+    // HOD DEPARTMENT VALIDATION
+    // --------------------------------------------------------
+
     if (
         (role === "HOD" ||
          role === "HOD_ALTERNATE") &&
@@ -647,6 +717,24 @@ async function createUser() {
 
         showMessage(
             "Department is required for HOD and HOD Alternate Professor.",
+            "warning"
+        );
+
+        return;
+    }
+
+
+    // --------------------------------------------------------
+    // WARDEN HOSTEL BLOCK VALIDATION
+    // --------------------------------------------------------
+
+    if (
+        role === "WARDEN" &&
+        !hostelBlock
+    ) {
+
+        showMessage(
+            "Hostel Block is required for Warden.",
             "warning"
         );
 
@@ -1057,7 +1145,7 @@ async function loadStudents() {
 
         tbody.innerHTML = `
             <tr>
-                <td colspan="10"
+                <td colspan="11"
                     style="text-align:center;">
                     Loading students...
                 </td>
@@ -1091,7 +1179,7 @@ async function loadStudents() {
 
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="10"
+                    <td colspan="11"
                         style="text-align:center;color:#c62828;">
                         Failed to load students
                     </td>
@@ -1130,7 +1218,7 @@ function renderStudents(students) {
 
         tbody.innerHTML = `
             <tr>
-                <td colspan="10"
+                <td colspan="11"
                     style="text-align:center;">
                     No students found
                 </td>
@@ -1242,6 +1330,17 @@ function renderStudents(students) {
                 ${escapeHtml(
                     student.parentPhone || ""
                 )}
+            </td>
+
+            <td>
+                <button
+                    type="button"
+                    class="btn-small btn-edit"
+                    onclick="editStudent(${student.id})"
+                    title="Edit">
+                    <i class="bi bi-pencil"></i>
+                    Edit
+                </button>
             </td>
 
         `;
@@ -1562,12 +1661,16 @@ async function createStudent() {
         !fullName ||
         !email ||
         !password ||
+        !phone ||
         !usn ||
         !department ||
         !semester ||
         !parentName ||
         !relationship ||
-        !parentPhone
+        !parentPhone ||
+        !parentEmail ||
+        !hostelBlock ||
+        !roomNumber
     ) {
 
         showMessage(
@@ -1580,11 +1683,27 @@ async function createStudent() {
 
 
     // --------------------------------------------------------
+    // STUDENT EMAIL VALIDATION
+    // --------------------------------------------------------
+
+    if (
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+
+        showMessage(
+            "Please enter a valid student email address.",
+            "warning"
+        );
+
+        return;
+    }
+
+
+    // --------------------------------------------------------
     // STUDENT PHONE VALIDATION
     // --------------------------------------------------------
 
     if (
-        phone &&
         !/^[0-9]{10}$/.test(phone)
     ) {
 
@@ -1607,6 +1726,23 @@ async function createStudent() {
 
         showMessage(
             "Parent phone number must contain exactly 10 digits.",
+            "warning"
+        );
+
+        return;
+    }
+
+
+    // --------------------------------------------------------
+    // PARENT EMAIL VALIDATION
+    // --------------------------------------------------------
+
+    if (
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)
+    ) {
+
+        showMessage(
+            "Please enter a valid parent email address.",
             "warning"
         );
 
@@ -2065,13 +2201,20 @@ async function updateStudent(id) {
             : null;
 
 
+    // --------------------------------------------------------
+    // REQUIRED FIELD VALIDATION
+    // --------------------------------------------------------
+
     if (
         !usn ||
         !department ||
         !semester ||
         !parentName ||
         !relationship ||
-        !parentPhone
+        !parentPhone ||
+        !parentEmail ||
+        !hostelBlock ||
+        !roomNumber
     ) {
 
         showMessage(
@@ -2083,12 +2226,33 @@ async function updateStudent(id) {
     }
 
 
+    // --------------------------------------------------------
+    // PARENT PHONE VALIDATION
+    // --------------------------------------------------------
+
     if (
         !/^[0-9]{10}$/.test(parentPhone)
     ) {
 
         showMessage(
             "Parent phone number must contain exactly 10 digits.",
+            "warning"
+        );
+
+        return;
+    }
+
+
+    // --------------------------------------------------------
+    // PARENT EMAIL VALIDATION
+    // --------------------------------------------------------
+
+    if (
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)
+    ) {
+
+        showMessage(
+            "Please enter a valid parent email address.",
             "warning"
         );
 
@@ -2832,14 +2996,17 @@ function createAdminModals() {
                         <div class="form-group">
 
                             <label>
-                                Phone
+                                Phone *
                             </label>
 
                             <input
                                 type="text"
                                 id="newPhone"
                                 maxlength="10"
-                                inputmode="numeric">
+                                minlength="10"
+                                inputmode="numeric"
+                                pattern="[0-9]{10}"
+                                required>
 
                         </div>
 
@@ -2925,7 +3092,7 @@ function createAdminModals() {
                             style="display:none;">
 
                             <label>
-                                Hostel Block
+                                Hostel Block *
                             </label>
 
                             <input
@@ -3078,14 +3245,17 @@ function createAdminModals() {
                         <div class="form-group">
 
                             <label>
-                                Student Phone
+                                Student Phone *
                             </label>
 
                             <input
                                 type="text"
                                 id="studentPhone"
                                 maxlength="10"
-                                inputmode="numeric">
+                                minlength="10"
+                                inputmode="numeric"
+                                pattern="[0-9]{10}"
+                                required>
 
                         </div>
 
@@ -3098,7 +3268,8 @@ function createAdminModals() {
 
                             <input
                                 type="password"
-                                id="studentPassword">
+                                id="studentPassword"
+                                required>
 
                         </div>
 
@@ -3202,7 +3373,9 @@ function createAdminModals() {
                                 type="text"
                                 id="studentParentPhone"
                                 maxlength="10"
+                                minlength="10"
                                 inputmode="numeric"
+                                pattern="[0-9]{10}"
                                 required>
 
                         </div>
@@ -3211,12 +3384,13 @@ function createAdminModals() {
                         <div class="form-group">
 
                             <label>
-                                Parent Email
+                                Parent Email *
                             </label>
 
                             <input
                                 type="email"
-                                id="studentParentEmail">
+                                id="studentParentEmail"
+                                required>
 
                         </div>
 
@@ -3224,12 +3398,13 @@ function createAdminModals() {
                         <div class="form-group">
 
                             <label>
-                                Hostel Block
+                                Hostel Block *
                             </label>
 
                             <input
                                 type="text"
-                                id="studentHostelBlock">
+                                id="studentHostelBlock"
+                                required>
 
                         </div>
 
@@ -3237,12 +3412,13 @@ function createAdminModals() {
                         <div class="form-group">
 
                             <label>
-                                Room Number
+                                Room Number *
                             </label>
 
                             <input
                                 type="text"
-                                id="studentRoomNumber">
+                                id="studentRoomNumber"
+                                required>
 
                         </div>
 
@@ -3956,7 +4132,7 @@ function showMessage(message, type) {
             "11000";
 
         container.style.width =
-            "350px";
+             "min(350px, calc(100vw - 40px))";
 
         document.body.appendChild(
             container

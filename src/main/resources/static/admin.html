@@ -16,6 +16,7 @@
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
+
     <style>
 
         /* =========================================================
@@ -26,12 +27,17 @@
         .admin-dashboard {
             display: flex;
             min-height: 100vh;
+            width: 100%;
         }
 
-        /* Keep Admin sidebar compatible with global dashboard style */
+
+        /* =========================================================
+           ADMIN SIDEBAR
+        ========================================================= */
 
         .admin-dashboard .sidebar {
             width: 260px;
+            min-width: 260px;
             background: var(--pes-blue);
             color: white;
             position: fixed;
@@ -42,16 +48,19 @@
             z-index: 1000;
         }
 
+
         .admin-dashboard .sidebar-header {
             padding: 20px;
             background: rgba(0, 0, 0, 0.1);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
+
         .admin-dashboard .sidebar-header h3 {
             font-size: 20px;
             margin-bottom: 5px;
         }
+
 
         .admin-dashboard .sidebar-header p {
             font-size: 13px;
@@ -59,15 +68,18 @@
             margin: 0;
         }
 
+
         .admin-dashboard .sidebar-menu {
             list-style: none;
             padding: 0;
             margin: 0;
         }
 
+
         .admin-dashboard .sidebar-menu li {
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
+
 
         .admin-dashboard .sidebar-menu button {
             width: 100%;
@@ -82,15 +94,18 @@
             transition: all 0.3s;
         }
 
+
         .admin-dashboard .sidebar-menu button:hover {
             background: rgba(255, 255, 255, 0.1);
             padding-left: 30px;
         }
 
+
         .admin-dashboard .sidebar-menu button i {
             margin-right: 10px;
             width: 20px;
         }
+
 
         .admin-dashboard .sidebar-menu .menu-title {
             color: rgba(255, 255, 255, 0.6);
@@ -101,16 +116,19 @@
             border: none;
         }
 
+
         .admin-dashboard .sidebar-menu .logout-btn {
             background: transparent;
             color: white !important;
             margin-top: 10px;
         }
 
+
         .admin-dashboard .sidebar-menu .logout-btn:hover {
             background: rgba(220, 53, 69, 0.2);
             color: white !important;
         }
+
 
         /* =========================================================
            ADMIN MAIN CONTENT
@@ -118,9 +136,12 @@
 
         .admin-dashboard .main-content {
             flex: 1;
+            width: calc(100% - 260px);
             margin-left: 260px;
             padding: 20px;
+            min-width: 0;
         }
+
 
         /* =========================================================
            ADMIN NAVBAR
@@ -135,7 +156,9 @@
             align-items: center;
             margin-bottom: 30px;
             border-radius: 10px;
+            width: 100%;
         }
+
 
         .admin-dashboard .navbar h2 {
             color: var(--pes-blue);
@@ -143,17 +166,20 @@
             margin: 0;
         }
 
+
         .admin-dashboard .user-menu {
             display: flex;
             align-items: center;
             gap: 20px;
         }
 
+
         .admin-dashboard .user-info {
             display: flex;
             align-items: center;
             gap: 10px;
         }
+
 
         .admin-dashboard .user-avatar {
             width: 40px;
@@ -167,13 +193,16 @@
             font-weight: 600;
         }
 
+
         /* =========================================================
            ADMIN CONTENT
         ========================================================= */
 
         .admin-dashboard .content-section {
             display: none;
+            width: 100%;
         }
+
 
         /* =========================================================
            WELCOME CARD
@@ -187,16 +216,19 @@
             margin-bottom: 30px;
         }
 
+
         .admin-dashboard .welcome-card h2 {
             margin: 0 0 8px;
             font-size: 24px;
         }
+
 
         .admin-dashboard .welcome-card p {
             margin: 0;
             font-size: 14px;
             opacity: 0.9;
         }
+
 
         /* =========================================================
            ADMIN STAT CARDS
@@ -209,6 +241,7 @@
             margin-bottom: 30px;
         }
 
+
         .admin-dashboard .stat-card {
             background: white;
             padding: 25px;
@@ -218,12 +251,15 @@
             align-items: center;
             gap: 20px;
             transition: all 0.3s;
+            min-width: 0;
         }
+
 
         .admin-dashboard .stat-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
         }
+
 
         .admin-dashboard .stat-icon {
             width: 60px;
@@ -238,9 +274,12 @@
             color: var(--primary-color);
         }
 
+
         .admin-dashboard .stat-info {
             overflow: hidden;
+            min-width: 0;
         }
+
 
         .admin-dashboard .stat-info h3 {
             font-size: 32px;
@@ -249,17 +288,20 @@
             color: var(--dark-color);
         }
 
+
         .admin-dashboard .stat-info p {
             margin: 5px 0 0;
             color: #666;
             font-size: 14px;
         }
 
+
         .admin-dashboard .stat-label {
             font-size: 14px;
             color: #666;
             margin-top: 5px;
         }
+
 
         /* =========================================================
            ADMIN SECTION CARD
@@ -270,7 +312,10 @@
             border-radius: 10px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
             margin-bottom: 30px;
+            width: 100%;
+            overflow: hidden;
         }
+
 
         .admin-dashboard .admin-section-header {
             padding: 20px;
@@ -278,7 +323,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 15px;
         }
+
 
         .admin-dashboard .admin-section-header h3 {
             margin: 0;
@@ -286,28 +333,38 @@
             font-size: 20px;
         }
 
+
         .admin-dashboard .admin-section-header p {
             margin: 5px 0 0;
             color: #666;
             font-size: 13px;
         }
 
+
         .admin-dashboard .admin-section-body {
             padding: 20px;
+            width: 100%;
         }
+
 
         /* =========================================================
            TABLE
         ========================================================= */
 
         .admin-dashboard .table-responsive {
+            width: 100%;
+            max-width: 100%;
             overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
         }
+
 
         .admin-dashboard table {
             width: 100%;
             border-collapse: collapse;
         }
+
 
         .admin-dashboard table th {
             background: #f8f9fa;
@@ -319,15 +376,18 @@
             white-space: nowrap;
         }
 
+
         .admin-dashboard table td {
             padding: 12px;
             border-bottom: 1px solid #eee;
             font-size: 13px;
         }
 
+
         .admin-dashboard table tr:hover {
             background: #f8f9fa;
         }
+
 
         /* =========================================================
            BUTTONS
@@ -341,11 +401,14 @@
             border-radius: 6px;
             cursor: pointer;
             font-weight: 500;
+            white-space: nowrap;
         }
+
 
         .admin-dashboard .admin-add-btn:hover {
             background: var(--pes-light-blue);
         }
+
 
         .admin-dashboard .btn-small {
             padding: 5px 12px;
@@ -353,22 +416,27 @@
             border: none;
             border-radius: 6px;
             cursor: pointer;
+            white-space: nowrap;
         }
+
 
         .admin-dashboard .btn-edit {
             background: #e8f0ff;
             color: var(--pes-blue);
         }
 
+
         .admin-dashboard .btn-delete {
             background: #f8d7da;
             color: #842029;
         }
 
+
         .admin-dashboard .btn-view {
             background: #d1e7dd;
             color: #0f5132;
         }
+
 
         /* =========================================================
            PROFILE PHOTO
@@ -382,6 +450,7 @@
             border: 2px solid #ddd;
         }
 
+
         .admin-dashboard .default-profile-icon {
             width: 50px;
             height: 50px;
@@ -393,6 +462,7 @@
             justify-content: center;
             font-size: 22px;
         }
+
 
         /* =========================================================
            STATUS
@@ -409,6 +479,7 @@
             display: inline-block;
         }
 
+
         .admin-dashboard .status-inactive,
         .admin-dashboard .status-rejected {
             background: #f8d7da;
@@ -420,6 +491,7 @@
             display: inline-block;
         }
 
+
         .admin-dashboard .status-pending {
             background: #fff3cd;
             color: #856404;
@@ -430,29 +502,469 @@
             display: inline-block;
         }
 
+
         /* =========================================================
-           RESPONSIVE
+           TABLET
+        ========================================================= */
+
+        @media (max-width: 900px) {
+
+            .admin-dashboard .sidebar {
+                width: 220px;
+                min-width: 220px;
+            }
+
+
+            .admin-dashboard .main-content {
+                width: calc(100% - 220px);
+                margin-left: 220px;
+                padding: 15px;
+            }
+
+
+            .admin-dashboard .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 15px;
+            }
+
+
+            .admin-dashboard .stat-card {
+                padding: 18px;
+            }
+
+
+            .admin-dashboard .stat-info h3 {
+                font-size: 28px;
+            }
+
+        }
+
+
+        /* =========================================================
+           MOBILE
         ========================================================= */
 
         @media (max-width: 768px) {
 
-            .admin-dashboard .sidebar {
+            html,
+            body {
                 width: 100%;
-                height: auto;
-                position: relative;
+                max-width: 100%;
+                overflow-x: hidden;
             }
+
+
+            .admin-dashboard {
+                display: block;
+                width: 100%;
+                min-height: 100vh;
+            }
+
+
+            /* =====================================================
+               MOBILE SIDEBAR
+            ===================================================== */
+
+            .admin-dashboard .sidebar {
+                position: relative;
+                width: 100%;
+                min-width: 0;
+                height: auto;
+                max-height: none;
+                overflow: visible;
+                left: auto;
+                top: auto;
+            }
+
+
+            .admin-dashboard .sidebar-header {
+                padding: 15px 18px;
+            }
+
+
+            .admin-dashboard .sidebar-header h3 {
+                font-size: 18px;
+            }
+
+
+            .admin-dashboard .sidebar-header p {
+                font-size: 12px;
+            }
+
+
+            /* =====================================================
+               MOBILE MENU
+            ===================================================== */
+
+            .admin-dashboard .sidebar-menu {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+                padding: 10px;
+            }
+
+
+            .admin-dashboard .sidebar-menu li {
+                border: none;
+            }
+
+
+            .admin-dashboard .sidebar-menu .menu-title {
+                grid-column: 1 / -1;
+                padding: 8px 5px 3px;
+                font-size: 10px;
+            }
+
+
+            .admin-dashboard .sidebar-menu button {
+                width: 100%;
+                min-height: 46px;
+                padding: 10px 8px;
+                border-radius: 7px;
+                background: rgba(255, 255, 255, 0.08);
+                text-align: center;
+                font-size: 12px;
+            }
+
+
+            .admin-dashboard .sidebar-menu button:hover {
+                padding-left: 8px;
+                background: rgba(255, 255, 255, 0.16);
+            }
+
+
+            .admin-dashboard .sidebar-menu button i {
+                display: block;
+                margin: 0 0 4px;
+                width: auto;
+                font-size: 16px;
+            }
+
+
+            .admin-dashboard .sidebar-menu .logout-btn {
+                margin-top: 0;
+            }
+
+
+            /* =====================================================
+               MAIN CONTENT
+            ===================================================== */
 
             .admin-dashboard .main-content {
+                width: 100%;
                 margin-left: 0;
+                padding: 12px;
+                box-sizing: border-box;
+                overflow-x: hidden;
             }
 
-            .admin-dashboard .stats-grid {
-                grid-template-columns: 1fr;
-            }
+
+            /* =====================================================
+               NAVBAR
+            ===================================================== */
 
             .admin-dashboard .navbar {
-                flex-direction: column;
-                gap: 15px;
+                width: 100%;
+                min-height: 55px;
+                margin-bottom: 18px;
+                padding: 10px 12px;
+                box-sizing: border-box;
+
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+
+                gap: 8px;
+            }
+
+
+            .admin-dashboard .navbar h2 {
+                font-size: 18px;
+                line-height: 1.3;
+            }
+
+
+            .admin-dashboard .user-menu {
+                gap: 5px;
+            }
+
+
+            .admin-dashboard .user-info {
+                gap: 5px;
+            }
+
+
+            .admin-dashboard .user-avatar {
+                width: 34px;
+                height: 34px;
+                font-size: 13px;
+            }
+
+
+            /* =====================================================
+               WELCOME CARD
+            ===================================================== */
+
+            .admin-dashboard .welcome-card {
+                padding: 18px;
+                margin-bottom: 18px;
+            }
+
+
+            .admin-dashboard .welcome-card h2 {
+                font-size: 20px;
+            }
+
+
+            .admin-dashboard .welcome-card p {
+                font-size: 13px;
+                line-height: 1.5;
+            }
+
+
+            /* =====================================================
+               STATISTICS
+            ===================================================== */
+
+            .admin-dashboard .stats-grid {
+                width: 100%;
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-bottom: 18px;
+            }
+
+
+            .admin-dashboard .stat-card {
+                width: 100%;
+                padding: 15px;
+                gap: 13px;
+                box-sizing: border-box;
+            }
+
+
+            .admin-dashboard .stat-icon {
+                width: 48px;
+                height: 48px;
+                min-width: 48px;
+                font-size: 21px;
+            }
+
+
+            .admin-dashboard .stat-info h3 {
+                font-size: 24px;
+            }
+
+
+            .admin-dashboard .stat-label {
+                font-size: 12px;
+            }
+
+
+            /* =====================================================
+               SECTION CARDS
+            ===================================================== */
+
+            .admin-dashboard .admin-section-card {
+                width: 100%;
+                margin-bottom: 18px;
+            }
+
+
+            .admin-dashboard .admin-section-header {
+                padding: 14px;
+                flex-wrap: wrap;
+                align-items: flex-start;
+            }
+
+
+            .admin-dashboard .admin-section-header h3 {
+                font-size: 17px;
+            }
+
+
+            .admin-dashboard .admin-section-header p {
+                font-size: 12px;
+                line-height: 1.5;
+            }
+
+
+            .admin-dashboard .admin-section-body {
+                padding: 10px;
+            }
+
+
+            /* =====================================================
+               TABLES
+            ===================================================== */
+
+            .admin-dashboard .table-responsive {
+                width: 100%;
+                max-width: 100%;
+                overflow-x: auto;
+                overflow-y: hidden;
+                -webkit-overflow-scrolling: touch;
+            }
+
+
+            .admin-dashboard table {
+                min-width: 850px;
+                width: max-content;
+            }
+
+
+            .admin-dashboard table th,
+            .admin-dashboard table td {
+                padding: 9px 10px;
+                font-size: 12px;
+                white-space: nowrap;
+            }
+
+
+            /* =====================================================
+               BUTTONS
+            ===================================================== */
+
+            .admin-dashboard .admin-add-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+
+            .admin-dashboard .btn-small {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+
+            /* =====================================================
+               PROFILE
+            ===================================================== */
+
+            .admin-dashboard .student-profile-image,
+            .admin-dashboard .default-profile-icon {
+                width: 42px;
+                height: 42px;
+            }
+
+        }
+
+
+        /* =========================================================
+           SMALL MOBILE
+        ========================================================= */
+
+        @media (max-width: 480px) {
+
+            .admin-dashboard .main-content {
+                padding: 10px;
+            }
+
+
+            .admin-dashboard .navbar {
+                padding: 10px 12px;
+            }
+
+
+            .admin-dashboard .navbar h2 {
+                font-size: 17px;
+            }
+
+
+            .admin-dashboard .user-info {
+                display: none;
+            }
+
+
+            .admin-dashboard .user-menu {
+                gap: 5px;
+            }
+
+
+            .admin-dashboard .welcome-card {
+                padding: 17px;
+            }
+
+
+            .admin-dashboard .welcome-card h2 {
+                font-size: 19px;
+            }
+
+
+            .admin-dashboard .stats-grid {
+                gap: 10px;
+            }
+
+
+            .admin-dashboard .stat-card {
+                padding: 14px;
+            }
+
+
+            .admin-dashboard .stat-icon {
+                width: 45px;
+                height: 45px;
+                min-width: 45px;
+                font-size: 20px;
+            }
+
+
+            .admin-dashboard .stat-info h3 {
+                font-size: 23px;
+            }
+
+
+            .admin-dashboard .admin-section-header {
+                padding: 13px;
+            }
+
+
+            .admin-dashboard .admin-section-body {
+                padding: 10px;
+            }
+
+
+            .admin-dashboard .admin-add-btn {
+                width: 100%;
+                margin-top: 5px;
+            }
+
+
+            .admin-dashboard table {
+                min-width: 850px;
+            }
+
+        }
+
+
+        /* =========================================================
+           VERY SMALL MOBILE
+        ========================================================= */
+
+        @media (max-width: 360px) {
+
+            .admin-dashboard .main-content {
+                padding: 8px;
+            }
+
+
+            .admin-dashboard .navbar h2 {
+                font-size: 16px;
+            }
+
+
+            .admin-dashboard .welcome-card {
+                padding: 15px;
+            }
+
+
+            .admin-dashboard .stat-card {
+                padding: 12px;
+            }
+
+
+            .admin-dashboard .stat-info h3 {
+                font-size: 21px;
             }
 
         }
@@ -1113,6 +1625,10 @@
                                     Parent Phone
                                 </th>
 
+                                <th>
+                                    Actions
+                                </th>
+
                             </tr>
 
                             </thead>
@@ -1122,7 +1638,7 @@
 
                             <tr>
 
-                                <td colspan="10"
+                                <td colspan="11"
                                     style="text-align:center;">
 
                                     Loading students...
