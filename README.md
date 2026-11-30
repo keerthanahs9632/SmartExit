@@ -695,10 +695,5 @@ This project is developed for **PES Institute of Technology and Management, Shiv
 **Institution:** PES Institute of Technology and Management  
 **Location:** Shivamogga, Karnataka, India  
 **Version:** 1.0.0  
-**Year:** 2024
+**Year:** 2026
 
----
-
-**Made with ❤️ for PES Girls' Hostel**
-
-*Safe Campus... Smart Management...*
