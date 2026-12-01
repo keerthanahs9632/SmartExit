@@ -9,8 +9,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -21,6 +19,10 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -36,14 +38,29 @@ public class AuthService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private JavaMailSender mailSender;
+    // ============================================================
+    // RESEND API KEY
+    // ============================================================
+
+    @Value("${resend.api-key}")
+    private String resendApiKey;
 
     @Value("${app.base-url}")
     private String appBaseUrl;
 
     private final SecurityContextRepository securityContextRepository =
             new HttpSessionSecurityContextRepository();
+
+
+    // ============================================================
+    // PASSWORD RESET RESULT
+    // ============================================================
+
+    public enum PasswordResetResult {
+        EMAIL_SENT,
+        EMAIL_NOT_FOUND,
+        EMAIL_SEND_FAILED
+    }
 
 
     // ============================================================
@@ -113,12 +130,14 @@ public class AuthService {
     // SEND PASSWORD RESET EMAIL
     // ============================================================
 
-    public boolean sendPasswordResetEmail(String email) {
+    public PasswordResetResult sendPasswordResetEmail(String email) {
 
+        // Find user by email
         User user = userRepository.findByEmail(email).orElse(null);
 
+        // Email does not exist
         if (user == null) {
-            return false;
+            return PasswordResetResult.EMAIL_NOT_FOUND;
         }
 
         // Generate secure reset token
@@ -128,27 +147,15 @@ public class AuthService {
         LocalDateTime expiryTime =
                 LocalDateTime.now().plusMinutes(15);
 
-        // Save token and expiry in database
-        user.setResetToken(resetToken);
-        user.setResetTokenExpiry(expiryTime);
-
-        userRepository.save(user);
-
         // Reset page URL
         String resetLink =
                 appBaseUrl + "/reset-password.html?token=" + resetToken;
 
-        // Create email
-        SimpleMailMessage message = new SimpleMailMessage();
+        // Email subject
+        String subject = "SmartExit - Password Reset";
 
-        message.setTo(user.getEmail());
-
-        // Resend sender
-        message.setFrom("onboarding@resend.dev");
-
-        message.setSubject("SmartExit - Password Reset");
-
-        message.setText(
+        // Email content
+        String emailText =
                 "Hello " + user.getFullName() + ",\n\n"
                 + "We received a request to reset your SmartExit password.\n\n"
                 + "Click the link below to reset your password:\n\n"
@@ -156,13 +163,164 @@ public class AuthService {
                 + "This link is valid for 15 minutes.\n\n"
                 + "If you did not request a password reset, please ignore this email.\n\n"
                 + "Regards,\n"
-                + "SmartExit Team"
-        );
+                + "SmartExit Team";
 
-        // Send email
-        mailSender.send(message);
+        try {
 
-        return true;
+            // ====================================================
+            // SEND EMAIL FIRST
+            // ====================================================
+
+            sendEmailUsingResend(
+                    user.getEmail(),
+                    subject,
+                    emailText
+            );
+
+            // ====================================================
+            // SAVE TOKEN ONLY AFTER EMAIL IS SUCCESSFULLY SENT
+            // ====================================================
+
+            user.setResetToken(resetToken);
+            user.setResetTokenExpiry(expiryTime);
+
+            userRepository.save(user);
+
+            return PasswordResetResult.EMAIL_SENT;
+
+        } catch (Exception e) {
+
+            System.err.println(
+                    "Password reset email could not be sent."
+            );
+
+            e.printStackTrace();
+
+            // Make sure no unusable reset token remains
+            user.setResetToken(null);
+            user.setResetTokenExpiry(null);
+
+            userRepository.save(user);
+
+            return PasswordResetResult.EMAIL_SEND_FAILED;
+        }
+    }
+
+
+    // ============================================================
+    // SEND EMAIL USING RESEND HTTPS API
+    // ============================================================
+
+    private void sendEmailUsingResend(
+            String recipientEmail,
+            String subject,
+            String emailText) {
+
+        try {
+
+            // Convert plain text email into HTML
+            String htmlContent =
+                    emailText
+                            .replace("&", "&amp;")
+                            .replace("<", "&lt;")
+                            .replace(">", "&gt;")
+                            .replace("\n", "<br>");
+
+            // Create JSON request body
+            String requestBody =
+                    "{"
+                    + "\"from\":\"onboarding@resend.dev\","
+                    + "\"to\":[\"" + escapeJson(recipientEmail) + "\"],"
+                    + "\"subject\":\"" + escapeJson(subject) + "\","
+                    + "\"html\":\"" + escapeJson(htmlContent) + "\""
+                    + "}";
+
+            // Create HTTP client
+            HttpClient client = HttpClient.newHttpClient();
+
+            // Create HTTPS request
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(
+                            "https://api.resend.com/emails"
+                    ))
+                    .header(
+                            "Authorization",
+                            "Bearer " + resendApiKey
+                    )
+                    .header(
+                            "Content-Type",
+                            "application/json"
+                    )
+                    .POST(
+                            HttpRequest.BodyPublishers.ofString(
+                                    requestBody
+                            )
+                    )
+                    .build();
+
+            // Send request
+            HttpResponse<String> response =
+                    client.send(
+                            request,
+                            HttpResponse.BodyHandlers.ofString()
+                    );
+
+            // Check Resend response
+            if (response.statusCode() < 200
+                    || response.statusCode() >= 300) {
+
+                System.err.println(
+                        "Resend email failed. HTTP status: "
+                        + response.statusCode()
+                );
+
+                System.err.println(
+                        "Resend response: "
+                        + response.body()
+                );
+
+                throw new RuntimeException(
+                        "Resend email sending failed."
+                );
+            }
+
+            System.out.println(
+                    "Password reset email sent successfully to: "
+                    + recipientEmail
+            );
+
+        } catch (Exception e) {
+
+            System.err.println(
+                    "Error while sending email through Resend:"
+            );
+
+            e.printStackTrace();
+
+            throw new RuntimeException(
+                    "Unable to send password reset email.",
+                    e
+            );
+        }
+    }
+
+
+    // ============================================================
+    // ESCAPE JSON SPECIAL CHARACTERS
+    // ============================================================
+
+    private String escapeJson(String value) {
+
+        if (value == null) {
+            return "";
+        }
+
+        return value
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\r", "\\r")
+                .replace("\n", "\\n")
+                .replace("\t", "\\t");
     }
 
 

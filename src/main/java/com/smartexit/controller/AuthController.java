@@ -60,10 +60,13 @@ public class AuthController {
             );
         }
 
-        boolean success =
-                authService.sendPasswordResetEmail(email.trim());
+        AuthService.PasswordResetResult result =
+                authService.sendPasswordResetEmail(
+                        email.trim()
+                );
 
-        if (success) {
+        // Email sent successfully
+        if (result == AuthService.PasswordResetResult.EMAIL_SENT) {
 
             return ResponseEntity.ok(
                     new ApiResponse(
@@ -71,8 +74,10 @@ public class AuthController {
                             "Password reset link has been sent to your email"
                     )
             );
+        }
 
-        } else {
+        // Email does not exist
+        if (result == AuthService.PasswordResetResult.EMAIL_NOT_FOUND) {
 
             return ResponseEntity.ok(
                     new ApiResponse(
@@ -81,6 +86,14 @@ public class AuthController {
                     )
             );
         }
+
+        // Email exists, but Resend failed
+        return ResponseEntity.ok(
+                new ApiResponse(
+                        false,
+                        "Unable to send password reset email. Please try again later."
+                )
+        );
     }
 
 
