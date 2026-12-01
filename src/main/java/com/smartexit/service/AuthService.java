@@ -143,6 +143,9 @@ public class AuthService {
 
         message.setTo(user.getEmail());
 
+        // Resend sender
+        message.setFrom("onboarding@resend.dev");
+
         message.setSubject("SmartExit - Password Reset");
 
         message.setText(
